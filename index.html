@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101722">
+  <meta name="description" content="Fahri Exchange - dashboard market dan portofolio crypto pribadi.">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <title>Portfolio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <button class="brand-mark" aria-label="Beranda" onclick="navigate('home')"><span class="brand-glyph">F</span></button>
+      <div class="top-actions">
+        <button class="icon-button" aria-label="Cari" onclick="navigate('markets')"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg></button>
+        <button class="icon-button" aria-label="Notifikasi" onclick="showToast('Belum ada notifikasi baru')"><svg viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><i class="notification-dot"></i></button>
+        <button class="avatar avatar-small" onclick="openProfile()">FS</button>
+      </div>
+    </header>
+
+    <div id="pullRefresh" class="pull-refresh" aria-live="polite"><span class="pull-spinner"></span><span id="pullRefreshText">Tarik untuk memperbarui</span></div>
+    <main id="appMain">
+      <!-- HOME -->
+      <section class="page active" id="page-home">
+        <div class="welcome-row">
+          <div><p class="overline">SELAMAT DATANG KEMBALI</p><h1>Halo, Fahri <span class="wave">✦</span></h1><p class="muted">Pantau aset dan pergerakan market hari ini.</p></div>
+          <button class="avatar avatar-large" onclick="openProfile()">FS</button>
+        </div>
+
+        <article class="balance-card">
+          <div class="card-topline"><span>Estimasi total aset</span><button class="eye-toggle" onclick="toggleBalance()" aria-label="Sembunyikan saldo"><span id="eyeIcon">◉</span></button><span class="currency-chip">IDR⌄</span></div>
+          <div class="balance-number" id="homeTotal">Rp83.563.457</div>
+          <div class="pnl-line"><span class="pnl-label">PnL belum terealisasi</span><strong class="positive" id="homePnl">+Rp1.248.500 (+1,52%)</strong></div>
+          <div class="balance-foot"><span><i class="live-dot"></i> Harga market live</span><span id="lastUpdated" aria-hidden="true"></span></div>
+          <div class="balance-decoration"></div>
+        </article>
+
+        <div class="quick-actions">
+          <button onclick="navigate('trade')"><span class="action-icon accent">↗</span><b>Trade</b></button>
+          <button onclick="openQuick('Deposit')"><span class="action-icon">↓</span><b>Deposit</b></button>
+          <button onclick="openQuick('Withdraw')"><span class="action-icon">↑</span><b>Withdraw</b></button>
+          <button onclick="openQuick('Convert')"><span class="action-icon">⇄</span><b>Convert</b></button>
+        </div>
+
+        <div class="section-heading"><div><p class="overline">PORTOFOLIO</p><h2>Aset saya</h2></div><button class="text-link" onclick="navigate('assets')">Lihat semua <span>›</span></button></div>
+        <div class="asset-card" id="homeAssets"></div>
+
+        <div class="section-heading market-heading"><div><p class="overline">PASAR CRYPTO</p><h2>Market populer</h2></div><button class="text-link" onclick="navigate('markets')">Semua market <span>›</span></button></div>
+        <div class="market-card" id="homeMarkets"></div>
+
+        <article class="info-strip"><div class="info-icon">✧</div><div><b>Market bergerak 24/7</b><p>Pantau harga aset dan kelola portofolio dari satu tempat.</p></div><span>›</span></article>
+      </section>
+
+      <!-- MARKETS -->
+      <section class="page" id="page-markets">
+        <div class="page-heading"><p class="overline">JELAJAHI PASAR</p><h1>Market</h1><p class="muted">Harga aset crypto berdasarkan market global.</p></div>
+        <label class="search-box"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg><input id="marketSearch" placeholder="Cari nama atau simbol aset..." oninput="renderMarkets()"><button onclick="clearSearch()">×</button></label>
+        <div class="filter-row" id="marketFilters">
+          <button class="filter active" data-filter="all" onclick="setMarketFilter('all',this)">Semua</button>
+          <button class="filter" data-filter="favorites" onclick="setMarketFilter('favorites',this)">Favorit</button>
+          <button class="filter" data-filter="gainers" onclick="setMarketFilter('gainers',this)">Top Gainer</button>
+          <button class="filter" data-filter="losers" onclick="setMarketFilter('losers',this)">Top Loser</button>
+        </div>
+        <div class="market-table-head"><span>Aset</span><span>Harga / 24 jam</span></div>
+        <div class="market-list" id="marketList"></div>
+        <p class="data-note">Data harga publik diperbarui otomatis. Harga dapat berbeda antar-exchange.</p>
+      </section>
+
+      <!-- TRADE -->
+      <section class="page" id="page-trade">
+        <div class="page-heading compact"><p class="overline">SPOT MARKET</p><h1>Trade</h1></div>
+        <div class="pair-select-row">
+          <button class="pair-select" onclick="openPairPicker()"><span id="tradeCoinLogo" class="coin-logo mini-logo"></span><span><b id="tradePair">BTC/USDT</b><small id="tradeCoinName">Bitcoin</small></span><span class="chevron">⌄</span></button>
+          <span class="pair-live"><i class="live-dot"></i> Live</span>
+        </div>
+        <div class="trade-price-row"><div><strong id="tradePrice">$--</strong><p id="tradePriceIDR">Rp--</p></div><div class="align-right"><b id="tradeChange" class="positive">--</b><small>24 jam</small></div></div>
+        <div class="chart-toolbar">
+          <div class="chart-tabs"><button class="active" onclick="setChartRange('1H',this)">1H</button><button onclick="setChartRange('4H',this)">4H</button><button onclick="setChartRange('1D',this)">1D</button><button onclick="setChartRange('1W',this)">1W</button></div>
+          <span class="chart-type" id="chartStatus">Memuat OHLC...</span>
+        </div>
+        <div class="chart-box"><svg id="priceChart" viewBox="0 0 340 190" preserveAspectRatio="none" aria-label="Grafik candlestick OHLC"></svg></div>
+        <div class="chart-legend" id="chartLegend">O: — &nbsp; H: — &nbsp; L: — &nbsp; C: —</div>
+        <div class="trade-stats" id="tradeStats"></div>
+        <section class="depth-panel"><div class="depth-heading"><b>Order Book</b><span>Binance · Depth 5</span></div><div id="depthBook" class="depth-book"><div class="depth-empty">Menghubungkan data order book...</div></div></section>
+        <div class="order-panel">
+          <div class="order-tabs"><button class="active" id="buyTab" onclick="setOrderSide('buy')">Buy</button><button id="sellTab" onclick="setOrderSide('sell')">Sell</button></div>
+          <div class="order-type-row"><span>Market Order</span><span>Spot</span></div>
+          <label class="field-label">Harga <span>Market</span></label>
+          <div class="input-shell"><input value="Harga pasar" disabled><span id="orderPrice">$--</span></div>
+          <label class="field-label">Jumlah <span id="quantityUnit">BTC</span></label>
+          <div class="input-shell"><input id="tradeQty" type="number" min="0" step="any" placeholder="0.00" oninput="updateOrderEstimate()"><span id="qtySuffix">BTC</span></div>
+          <div class="estimate-row"><span>Estimasi total</span><b id="orderEstimate">0 USDT</b></div>
+          <button class="primary-button full" id="submitOrder" onclick="submitOrder()">Buy BTC</button>
+          <p class="fine-print">Order dicatat secara lokal di aplikasi. Tidak dikirim ke exchange.</p>
+        </div>
+      </section>
+
+      <!-- FUTURES -->
+      <section class="page" id="page-futures">
+        <div class="page-heading"><p class="overline">DERIVATIF</p><h1>Futures</h1><p class="muted">Ringkasan posisi dan margin.</p></div>
+        <div class="futures-summary">
+          <div><span>Margin balance</span><b id="futuresBalance">Rp0</b></div>
+          <div><span>Unrealized PnL</span><b class="positive" id="futuresPnl">+Rp0</b></div>
+        </div>
+        <div class="futures-actions"><button class="primary-button" onclick="openQuick('Transfer ke Futures')">Transfer margin</button><button class="secondary-button" onclick="showToast('Pengaturan leverage siap dikembangkan')">Pengaturan</button></div>
+        <div class="section-heading"><div><p class="overline">AKTIVITAS</p><h2>Posisi terbuka</h2></div><span class="count-pill" id="positionCount">0</span></div>
+        <div class="empty-state" id="positionsList"><div class="empty-graphic">⌁</div><b>Belum ada posisi terbuka</b><p>Posisi Futures yang dibuat akan muncul di sini.</p><button class="outline-button" onclick="showToast('Pilih pair dari halaman Trade untuk mulai')">Jelajahi market</button></div>
+        <div class="section-heading"><div><p class="overline">INFORMASI</p><h2>Market Futures</h2></div></div>
+        <div class="info-strip"><div class="info-icon">ⓘ</div><div><b>Perdagangan derivatif</b><p>Bagian ini adalah pencatatan posisi lokal. Belum terhubung ke order engine atau margin sungguhan.</p></div></div>
+      </section>
+
+      <!-- ASSETS -->
+      <section class="page" id="page-assets">
+        <div class="page-heading"><p class="overline">AKUN & KEPEMILIKAN</p><h1>Assets</h1><p class="muted">Kelola dan pantau aset crypto kamu.</p></div>
+        <div class="asset-total-card"><span>Total estimasi aset</span><b id="assetsTotal">Rp83.563.457</b><div class="asset-total-bottom"><span><i class="live-dot"></i> Spot wallet</span><button class="eye-toggle" onclick="toggleBalance()">◉</button></div></div>
+        <div class="wallet-tabs"><button class="active" onclick="setWalletTab('overview',this)">Overview</button><button onclick="setWalletTab('spot',this)">Spot</button><button onclick="setWalletTab('funding',this)">Funding</button><button onclick="setWalletTab('earn',this)">Earn</button></div>
+        <div class="wallet-actions"><button onclick="openQuick('Deposit')"><span>↓</span>Deposit</button><button onclick="openQuick('Withdraw')"><span>↑</span>Withdraw</button><button onclick="openQuick('Transfer')"><span>⇄</span>Transfer</button></div>
+        <div class="section-heading"><div><p class="overline">PORTOFOLIO</p><h2 id="walletSectionTitle">Aset saya</h2></div><button class="text-link" onclick="navigate('markets')">Tambah aset +</button></div>
+        <div class="asset-card" id="allAssets"></div>
+        <div class="asset-history-link"><span>▤</span><div><b>Riwayat transaksi</b><small>Aktivitas transaksi spot terbaru</small></div></div>
+        <div class="transaction-history" id="transactionHistory"></div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav">
+      <button class="nav-item active" data-page="home" onclick="navigate('home')"><span class="nav-icon">⌂</span><small>Home</small></button>
+      <button class="nav-item" data-page="markets" onclick="navigate('markets')"><span class="nav-icon">▥</span><small>Markets</small></button>
+      <button class="nav-item trade-nav" data-page="trade" onclick="navigate('trade')"><span class="trade-nav-icon">⇄</span><small>Trade</small></button>
+      <button class="nav-item" data-page="futures" onclick="navigate('futures')"><span class="nav-icon">▤</span><small>Futures</small></button>
+      <button class="nav-item" data-page="assets" onclick="navigate('assets')"><span class="nav-icon">▣</span><small>Assets</small></button>
+    </nav>
+  </div>
+
+  <!-- PROFILE DRAWER -->
+  <div class="modal-backdrop" id="profileModal" onclick="backdropClose(event,'profileModal')">
+    <div class="bottom-sheet profile-sheet">
+      <div class="sheet-handle"></div>
+      <div class="profile-head"><div class="avatar avatar-xl">FS</div><div><h2>Fahri Saputra <span class="verified-check">✓</span></h2><p>Personal account</p><span class="verification-pill"><i></i> Terverifikasi</span></div><button class="close-button" onclick="closeModal('profileModal')">×</button></div>
+      <div class="profile-menu">
+        <button onclick="showToast('Halaman profil siap dikembangkan')"><span>♙</span><div><b>Profil saya</b><small>Informasi akun</small></div><em>›</em></button>
+        <button onclick="showToast('Pengaturan keamanan siap dikembangkan')"><span>⌑</span><div><b>Keamanan</b><small>Password dan verifikasi</small></div><em>›</em></button>
+        <button onclick="showToast('Preferensi aplikasi')"><span>⚙</span><div><b>Pengaturan</b><small>Bahasa, mata uang, tampilan</small></div><em>›</em></button>
+        <button onclick="showToast('Pusat bantuan')"><span>ⓘ</span><div><b>Pusat bantuan</b><small>Bantuan dan informasi</small></div><em>›</em></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- QUICK ACTION MODAL -->
+  <div class="modal-backdrop" id="quickModal" onclick="backdropClose(event,'quickModal')">
+    <div class="bottom-sheet">
+      <div class="sheet-handle"></div><div class="sheet-title-row"><h2 id="quickTitle">Deposit</h2><button class="close-button" onclick="closeModal('quickModal')">×</button></div>
+      <p class="muted" id="quickDescription">Kelola saldo akun.</p>
+      <div id="withdrawFields" hidden>
+        <label class="field-label">Sumber dana</label>
+        <div class="input-shell"><select id="withdrawAsset" aria-label="Sumber dana" onchange="updateWithdrawInfo()"><option value="IDR">Saldo IDR</option><option value="USDT">USDT</option></select></div>
+        <label class="field-label">Bank tujuan</label>
+        <div class="input-shell"><select id="withdrawBank" aria-label="Bank tujuan"><option value="BCA">BCA</option><option value="BRI">BRI</option><option value="BNI">BNI</option><option value="Mandiri">Mandiri</option><option value="BSI">BSI</option><option value="SeaBank">SeaBank</option><option value="Jago">Bank Jago</option><option value="DANA">DANA</option><option value="GoPay">GoPay</option><option value="OVO">OVO</option></select></div>
+        <label class="field-label">Nomor rekening / akun</label><div class="input-shell"><input id="withdrawAccount" type="text" inputmode="numeric" maxlength="30" placeholder="Masukkan nomor rekening"></div>
+        <label class="field-label">Nama pemilik rekening</label><div class="input-shell"><input id="withdrawHolder" type="text" maxlength="60" placeholder="Sesuai rekening tujuan"></div>
+        <p class="fine-print" id="withdrawInfo">Saldo dan estimasi biaya akan ditampilkan di sini.</p>
+      </div>
+      <label class="field-label">Jumlah (IDR)</label><div class="input-shell"><span>Rp</span><input id="quickAmount" type="number" min="0" step="1000" placeholder="Masukkan jumlah"></div>
+      <button class="primary-button full modal-submit" onclick="submitQuick()">Konfirmasi</button>
+    </div>
+  </div>
+
+  <!-- PAIR PICKER -->
+  <div class="modal-backdrop" id="pairModal" onclick="backdropClose(event,'pairModal')">
+    <div class="bottom-sheet pair-sheet"><div class="sheet-handle"></div><div class="sheet-title-row"><h2>Pilih aset</h2><button class="close-button" onclick="closeModal('pairModal')">×</button></div><input class="picker-search" id="pairSearch" placeholder="Cari aset..." oninput="renderPairPicker()"><div class="picker-list" id="pairPickerList"></div></div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="script.js"></script>
+  <script>if ('serviceWorker' in navigator && location.protocol.startsWith('http')) { window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {})); }</script>
+</body>
+</html>
